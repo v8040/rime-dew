@@ -32,11 +32,26 @@
 - iOS: [元书输入法](https://ihsiao.com/apps/hamster/v3/docs)
 
 推荐直接使用 [Plum](https://github.com/rime/plum) 部署, 开箱即用
+> [!IMPORTANT]
+> plum 2.0 默认改用 rime-cli, 与本项目的 YAML recipe 不兼容, 部署前必须启用 v1 兼容模式并显式设置 `rime_dir`
+> 不设置 `rime_dir` 时, plum 2.0 的 v1 兼容模式会报 `rime_dir: unbound variable`
+
 > [!TIP]
 > `grammar` 为可选配置, 会自动下载语法模型 (400MB+)
 
 ```bash
 git clone --depth=1 https://github.com/rime/plum.git plum && cd plum
+
+# 兼容 plum 2.0, 继续使用 v1 recipe
+export plum_legacy=1
+
+# 设置 RIME 用户目录, 按客户端取消注释
+# macOS 鼠须管
+export rime_dir="$HOME/Library/Rime"
+# Windows 小狼毫 (Git Bash)
+# export rime_dir="$APPDATA\\Rime"
+# Linux fcitx5-rime
+# export rime_dir="$HOME/.local/share/fcitx5/rime"
 
 # 桌面端
 bash rime-install v8040/rime-dew
@@ -45,16 +60,17 @@ bash rime-install v8040/rime-dew:others/recipes/desktop
 bash rime-install v8040/rime-dew:others/recipes/grammar
 
 # 移动端 无法直接使用 Plum
-# 建议在电脑端通过 rime_dir 指向同步目录后
+# 建议在电脑端将 rime_dir 指向同步目录后
 # 通过 iCloud/Wi-Fi 同步到移动端
-rime_dir="<dir>" bash rime-install v8040/rime-dew
-rime_dir="<dir>" bash rime-install v8040/rime-dew:others/recipes/mobile
+export rime_dir="<dir>"
+bash rime-install v8040/rime-dew
+bash rime-install v8040/rime-dew:others/recipes/mobile
 # (可选)
-rime_dir="<dir>" bash rime-install v8040/rime-dew:others/recipes/grammar
-rime_dir="<dir>" bash rime-install v8040/rime-dew:others/recipes/grammar:schema=t9
+bash rime-install v8040/rime-dew:others/recipes/grammar
+bash rime-install v8040/rime-dew:others/recipes/grammar:schema=t9
 
 # Plum 支持 Multi-target
-rime_dir="<dir>" bash rime-install \
+bash rime-install \
   v8040/rime-dew \
   v8040/rime-dew:others/recipes/mobile \
   v8040/rime-dew:others/recipes/grammar \

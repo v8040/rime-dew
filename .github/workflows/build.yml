@@ -64,6 +64,7 @@ jobs:
         working-directory: plum
         env:
           GH_REPO: ${{ github.repository }}
+          plum_legacy: "1"
         run: |
           for COUNT in $(seq 1 12); do
             git ls-remote --exit-code "https://github.com/${GH_REPO}.git" refs/heads/main && break

@@ -169,13 +169,17 @@ At RIME load time, this delegates to `others/presets/desktop_rime_ice.yaml`, lau
 
 `grammar.recipe.yaml` uses `${schema}` argument substitution:
 ```bash
-bash rime-install others/recipes/grammar.recipe.yaml schema=t9
+export plum_legacy=1
+export rime_dir="<RIME 用户目录>"
+bash rime-install v8040/rime-dew:others/recipes/grammar schema=t9
 ```
 The recipe writes to `${schema:-rime_ice}.custom.yaml`, defaulting to `rime_ice` if no schema is specified. It patches `grammar/` settings directly with flat keys (no `__include` chain).
 
 ### Deployment requirements
 
 `full.recipe.yaml` must include `- others/presets/*.*` in `install_files` so all preset files are present in the RIME user directory at runtime. The platform recipes (`desktop.recipe.yaml`, `mobile.recipe.yaml`) need no `install_files` — they only write patch delegations.
+
+The recipes use plum v1 YAML format. With plum 2.0, all `rime-install` invocations must export `plum_legacy=1` and set `rime_dir`; the legacy wrapper has a `set -u` bug that breaks `rime_dir` auto-detection
 
 ## sync.py pipeline
 
@@ -223,7 +227,7 @@ The base `.gitignore` starts with `/*` (ignore everything), then uses `!/` patte
 `workflow_dispatch` only — two sequential jobs. The repository uses a dual-branch model: **`dev`** holds all editable source code, **`main`** holds only CI-generated artifacts.
 
 1. **Build**: Checks out `dev`, runs `sync.py` to merge upstreams, commits all generated root files, force-pushes to `main`.
-2. **Releases**: Checks out `main`, uses plum to install 4 profile combinations via `rime-install` (with a `git ls-remote` retry loop to ensure the Build push has propagated to GitHub), compresses each to `.7z`, uploads to a rolling `latest` release.
+2. **Releases**: Checks out `main`, uses plum v1 compatibility mode (`plum_legacy=1`) to install 4 profile combinations via `rime-install` (with a `git ls-remote` retry loop to ensure the Build push has propagated to GitHub), compresses each to `.7z`, uploads to a rolling `latest` release
 
 ### Release artifacts
 
@@ -234,7 +238,7 @@ The base `.gitignore` starts with `/*` (ignore everything), then uses `!/` patte
 | `mobile.7z` | Mobile (全拼 + T9, no grammar) |
 | `mobile-grammar.7z` | Mobile (全拼 + T9 + LMDG grammar) |
 
-Archives are built with plum's `rime-install` — identical to a user running plum locally. Unzip to the RIME user directory and redeploy.
+Archives are built with plum v1 `rime-install` (`plum_legacy=1`) — identical to a user running plum locally with the same flag. Unzip to the RIME user directory and redeploy
 
 - **No-op**: If upstreams are unchanged, Build produces no commit. Releases still rebuilds and uploads.
 - **Local equivalent**: `python others/scripts/sync.py` — will purge root files, only run when you intend a full rebuild.
