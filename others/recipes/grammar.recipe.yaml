@@ -10,7 +10,7 @@ recipe:
       - t9 (九宫格)
 
 download_files:
-  - wanxiang-lts-zh-hans.gram::https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/wanxiang-lts-zh-hans.gram
+  - wanxiang-lts-zh-hans.gram::https://github.com/amzxyz/rime-wanxiang-data/releases/download/LTS/wanxiang-lts-zh-hans.gram
 
 install_files:
   - wanxiang-lts-zh-hans.gram
@@ -20,10 +20,10 @@ patch_files:
     - patch/+:
         grammar/language: wanxiang-lts-zh-hans
         grammar/collocation_max_length: 6
-        grammar/collocation_min_length: 3
+        grammar/collocation_min_length: 2
         grammar/collocation_penalty: -14
         grammar/non_collocation_penalty: -6
         grammar/weak_collocation_penalty: -100
-        grammar/rear_penalty: -20
+        grammar/rear_penalty: -18
         translator/contextual_suggestions: false
         translator/max_homophones: 8

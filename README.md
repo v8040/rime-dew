@@ -11,7 +11,7 @@
 
 三源融合: 雾凇拼音框架 ([rime-ice](https://github.com/iDvel/rime-ice)) +
 白霜词库 ([rime-frost](https://github.com/gaboolic/rime-frost)) +
-万象语法模型 ([RIME-LMDG](https://github.com/amzxyz/RIME-LMDG))
+万象语法模型 ([rime-wanxiang-data](https://github.com/amzxyz/rime-wanxiang-data))
 
 仅暴露全拼与九键方案
 预设配置, CI 自动化重组框架与词库
@@ -154,7 +154,7 @@ bash rime-install \
 
 - [iDvel/rime-ice](https://github.com/iDvel/rime-ice) (GPL-3.0) -- 雾凇框架
 - [gaboolic/rime-frost](https://github.com/gaboolic/rime-frost) (GPL-3.0) -- 白霜词库
-- [amzxyz/RIME-LMDG](https://github.com/amzxyz/RIME-LMDG) (CC-BY-4.0) -- 万象语法模型
+- [amzxyz/rime-wanxiang-data](https://github.com/amzxyz/rime-wanxiang-data) (CC-BY-4.0) -- 万象语法模型
 
 ## [LICENSE](./LICENSE)
 
@@ -163,4 +163,4 @@ bash rime-install \
 基于本项目"三源融合"的特性, 各组件的知识产权与授权细则如下:
 
 - **输入法框架与配置** (源自 [iDvel/rime-ice](https://github.com/iDvel/rime-ice) & [gaboolic/rime-frost](https://github.com/gaboolic/rime-frost)): 基于 **[GPL-3.0-only](https://spdx.org/licenses/GPL-3.0-only.html)** 协议分发
-- **万象语法模型** (源自 [amzxyz/RIME-LMDG](https://github.com/amzxyz/RIME-LMDG)): 基于 **[CC-BY-4.0](https://spdx.org/licenses/CC-BY-4.0.html)** 协议分发
+- **万象语法模型** (源自 [amzxyz/rime-wanxiang-data](https://github.com/amzxyz/rime-wanxiang-data)): 基于 **[CC-BY-4.0](https://spdx.org/licenses/CC-BY-4.0.html)** 协议分发
