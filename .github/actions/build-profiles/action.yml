@@ -13,6 +13,7 @@ runs:
       working-directory: ${{ github.workspace }}/plum
       env:
         GH_REPO: ${{ inputs.repo }}
+        plum_legacy: "1"
       run: |
         mkdir -p ../build/{desktop,desktop-grammar,mobile,mobile-grammar}
         mkdir -p ../dist
