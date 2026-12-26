@@ -1,0 +1,18 @@
+name: "Initialize runner"
+description: "Set runner timezone and NTP"
+
+inputs:
+  timezone:
+    required: false
+    default: "Asia/Shanghai"
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Configure time"
+      shell: bash
+      env:
+        TZ: ${{ inputs.timezone }}
+      run: |
+        sudo -E timedatectl set-timezone "$TZ"
+        sudo -E timedatectl set-ntp true

@@ -1,0 +1,21 @@
+name: "Compress profiles"
+description: "Package RIME profiles into 7z archives"
+
+outputs:
+  output_date:
+    description: "Release date"
+    value: ${{ steps.compress.outputs.output_date }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Compress profiles"
+      id: compress
+      shell: bash
+      run: |
+        for PROFILE in desktop desktop-grammar mobile mobile-grammar; do
+          # shellcheck disable=SC2035
+          (cd "build/$PROFILE" && 7z a -mx=9 -bsp0 -bso0 -y "../../dist/$PROFILE.7z" *) &&
+            echo "Successfully packaged: [$PROFILE]"
+        done
+        echo "output_date=$(date +'%Y.%m.%d')" >>"$GITHUB_OUTPUT"
