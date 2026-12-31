@@ -1,0 +1,107 @@
+name: "Sync and release"
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sync-release
+  cancel-in-progress: false
+
+jobs:
+  Build:
+    name: "Build"
+    if: github.event.repository.owner.id == github.event.sender.id
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@main
+        with:
+          ref: dev
+
+      - name: "Initialize runner"
+        uses: ./.github/actions/init-runner
+
+      - name: "Set up Python"
+        uses: actions/setup-python@main
+        with:
+          python-version: "3.x"
+
+      - name: "Sync sources"
+        run: python others/scripts/sync.py
+
+      - name: "Push snapshot"
+        id: push
+        uses: ./.github/actions/push-snapshot
+
+  Releases:
+    name: "Release"
+    needs: Build
+    if: github.event.repository.owner.id == github.event.sender.id
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@main
+        with:
+          ref: dev
+
+      - name: "Verify main"
+        uses: ./.github/actions/wait-for-main
+        with:
+          repo: ${{ github.repository }}
+          expected_sha: ${{ needs.Build.outputs.sha }}
+
+      - name: "Checkout snapshot"
+        uses: actions/checkout@main
+        with:
+          ref: ${{ needs.Build.outputs.sha }}
+
+      - name: "Initialize runner"
+        uses: ./.github/actions/init-runner
+
+      - name: "Clone plum"
+        run: git clone --depth=1 https://github.com/rime/plum.git plum
+
+      - name: "Verify main before build"
+        uses: ./.github/actions/wait-for-main
+        with:
+          repo: ${{ github.repository }}
+          expected_sha: ${{ needs.Build.outputs.sha }}
+
+      - name: "Build profiles"
+        uses: ./.github/actions/build-profiles
+        with:
+          repo: ${{ github.repository }}
+
+      - name: "Compress profiles"
+        id: compress
+        uses: ./.github/actions/compress-profiles
+
+      - name: "Publish release"
+        uses: ./.github/actions/release
+        with:
+          name: v${{ steps.compress.outputs.output_date }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag: latest
+          allowUpdates: true
+          removeArtifacts: true
+          makeLatest: true
+          artifacts: "dist/*.7z"
+          body: |
+            ## 使用方法
+            清空并解压至 `RIME 用户目录`, 重新部署即可
+            | 包名 | 内容 |
+            |------|------|
+            | `desktop.7z` | 桌面端 (全拼, 无语法模型) |
+            | `desktop-grammar.7z` | 桌面端 (全拼 + 万象语法模型) |
+            | `mobile.7z` | 移动端 (全拼 + 九宫格, 无语法模型) |
+            | `mobile-grammar.7z` | 移动端 (全拼 + 九宫格 + 万象语法模型) |
+
+      - name: "Clean up workflow runs"
+        if: always()
+        uses: ophub/delete-releases-workflows@main
+        with:
+          delete_workflows: true
+          workflows_keep_day: 2
+          gh_token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,27 @@
+name: "Wait for main"
+description: "Wait until remote main matches the expected commit"
+
+inputs:
+  repo:
+    required: true
+  expected_sha:
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Wait for main"
+      shell: bash
+      env:
+        GH_REPO: ${{ inputs.repo }}
+        EXPECTED_SHA: ${{ inputs.expected_sha }}
+      run: |
+        for _ in $(seq 1 20); do
+          REMOTE_SHA=$(git ls-remote "https://github.com/$GH_REPO.git" refs/heads/main | awk '{print $1}')
+          if [[ "$REMOTE_SHA" = "$EXPECTED_SHA" ]]; then
+            exit 0
+          fi
+          sleep 3
+        done
+        echo "::error::main is ${REMOTE_SHA:-unknown}, expected $EXPECTED_SHA"
+        exit 1

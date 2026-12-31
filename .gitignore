@@ -1,0 +1,16 @@
+*
+!*/
+
+!/.gitignore
+!/AGENTS.md
+!/README.md
+!/LICENSE
+
+!/.github/actions/*/action.yml
+!/.github/workflows/*.yml
+!/others/presets/*.yaml
+!/others/recipes/*.yaml
+!/others/scripts/*.py
+!/docs/*.md
+
+temp_build/

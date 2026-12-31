@@ -1,0 +1,38 @@
+name: "Build profiles"
+description: "Install the four RIME profiles with plum"
+
+inputs:
+  repo:
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Install profiles"
+      shell: bash
+      working-directory: ${{ github.workspace }}/plum
+      env:
+        GH_REPO: ${{ inputs.repo }}
+        plum_legacy: "1"
+      run: |
+        mkdir -p ../build/{desktop,desktop-grammar,mobile,mobile-grammar}
+        mkdir -p ../dist
+
+        rime_dir='../build/desktop' \
+          bash rime-install "$GH_REPO" \
+          "$GH_REPO:others/recipes/desktop"
+
+        rime_dir='../build/desktop-grammar' \
+          bash rime-install "$GH_REPO" \
+          "$GH_REPO:others/recipes/desktop" \
+          "$GH_REPO:others/recipes/grammar"
+
+        rime_dir='../build/mobile' \
+          bash rime-install "$GH_REPO" \
+          "$GH_REPO:others/recipes/mobile"
+
+        rime_dir='../build/mobile-grammar' \
+          bash rime-install "$GH_REPO" \
+          "$GH_REPO:others/recipes/mobile" \
+          "$GH_REPO:others/recipes/grammar" \
+          "$GH_REPO:others/recipes/grammar:schema=t9"

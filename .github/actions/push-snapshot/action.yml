@@ -1,0 +1,25 @@
+name: "Push snapshot"
+description: "Create a snapshot commit and force-push main and latest"
+
+outputs:
+  sha:
+    description: "Snapshot commit SHA"
+    value: ${{ steps.push.outputs.sha }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Push snapshot"
+      id: push
+      shell: bash
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email 'github-actions[bot]@users.noreply.github.com'
+        DEV_SHA=$(git rev-parse HEAD)
+        git add -f .
+        TREE_SHA=$(git write-tree)
+        COMMIT_SHA=$(git commit-tree "$TREE_SHA" -m "build: $DEV_SHA")
+        git push --force origin \
+          "$COMMIT_SHA:refs/heads/main" \
+          "$COMMIT_SHA:refs/tags/latest"
+        echo "sha=$COMMIT_SHA" >>"$GITHUB_OUTPUT"
